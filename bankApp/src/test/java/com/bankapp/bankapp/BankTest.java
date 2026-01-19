@@ -18,6 +18,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.math.BigDecimal;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 
@@ -57,6 +59,7 @@ public class BankTest {
    WithdrawRequest withdrawRequest;
    CreateBankAccountResponse createBankAccountResponse1;
    TransferRequest tRequest;
+   BalanceRequest balanceRequest;
 
 
     @BeforeEach
@@ -102,6 +105,9 @@ public class BankTest {
        tRequest.setSenderBankName("FIRSTBANK");
        tRequest.setReceiverBankName("FCMB");
        tRequest.setSenderPassword("123456");
+       balanceRequest = new BalanceRequest();
+       balanceRequest.setBankName("FIRSTBANK");
+       balanceRequest.setPassword(tRequest.getSenderPassword());
 
 
 
@@ -242,6 +248,8 @@ withdrawRequest.setAccountNumber(createBankAccountResponse.getAccountNumber());
         tRequest.setSenderAccountNumber(createBankAccountResponse.getAccountNumber());
         tRequest.setReceiverAccountNumber(createBankAccountResponse1.getAccountNumber());
         assertEquals("Transfer Successful",accountService.transfer(tRequest).getMessage());
+        balanceRequest.setAccountNumber(depositRequest.getAccountNumber());
+        assertEquals(BigDecimal.valueOf(3000),accountService.getBalance(balanceRequest).getBalance());
     }
 
 

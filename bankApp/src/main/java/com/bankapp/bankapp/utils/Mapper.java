@@ -72,7 +72,7 @@ public class Mapper {
 
     public static BalanceResponse mapBalanceToBalanceRequest(Account account) {
        BalanceResponse balanceResponse = new BalanceResponse();
-       balanceResponse.setBalance(account.getBalance().toString());
+       balanceResponse.setBalance(account.getBalance());
        return balanceResponse;
     }
 }

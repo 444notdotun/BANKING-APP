@@ -4,10 +4,7 @@ import com.bankapp.bankapp.data.models.*;
 import com.bankapp.bankapp.data.repository.BankRepo;
 import com.bankapp.bankapp.data.repository.CbnRepository;
 import com.bankapp.bankapp.data.repository.CustomerRepository;
-import com.bankapp.bankapp.dtos.request.BalanceRequest;
-import com.bankapp.bankapp.dtos.request.DepositRequest;
-import com.bankapp.bankapp.dtos.request.TransferRequest;
-import com.bankapp.bankapp.dtos.request.WithdrawRequest;
+import com.bankapp.bankapp.dtos.request.*;
 import com.bankapp.bankapp.dtos.response.*;
 import com.bankapp.bankapp.exception.ValidateAccountException;
 import com.bankapp.bankapp.exception.ValidateBankException;
@@ -85,11 +82,25 @@ public class AccountServiceImpl implements AccountService {
     public BalanceResponse getBalance(BalanceRequest balanceRequest) {
         validateBank(balanceRequest.getBankName());
         validateAccount(balanceRequest);
-        Account account=bankRepo.findBankByBankName(balanceRequest.getBankName()).get().getAccounts().get(balanceRequest.getAccountNumber());
+        Account account=bankRepo.findBankByBankName(balanceRequest.getBankName()).
+                get().getAccounts().get(balanceRequest.getAccountNumber());
         validatePassword(account,balanceRequest.getPassword());
-
+        return Mapper.mapBalanceToBalanceRequest(account);
     }
 
+    @Override
+    public RequestAtmCardResponse requestAtmCard(RequestAtm requestAtm) {
+        return null;
+    }
+
+    @Override
+    public String showAllTransaction(ShowTransactionRequest showTransactionRequest) {
+        validateBank(showTransactionRequest.getBankName());
+        validateAccount(showTransactionRequest);
+        Bank bank=bankRepo.findBankByBankName(showTransactionRequest.getBankName()).get();
+        Account account=bank.getAccounts().get(showTransactionRequest.getAccountNumber());
+        return account.getTransactions().toString();
+    }
 
 
     private void validateBank(String bank) {
@@ -132,6 +143,12 @@ public class AccountServiceImpl implements AccountService {
     private void updateSenderAccount(Account account,int amount){
         account.setBalance(account.getBalance().subtract(BigDecimal.valueOf(amount)));
     }
+    private void validateAccount(ShowTransactionRequest balanceRequest) {
+        Bank bank = bankRepo.findBankByBankName(balanceRequest.getBankName()).get();
+        if(!bank.getAccounts().containsKey(balanceRequest.getAccountNumber())){
+            throw new ValidateAccountException("invalid account number");
+        }
+    }
 
     private void validatePassword(Account account, String password) {
         if(!passwordEncoder.matches(password,account.getPin())){
@@ -148,9 +165,5 @@ public class AccountServiceImpl implements AccountService {
         Customer customer=customerRepository.findCustomerByBvn(account.getBvn());
         customer.getAccounts().replace(account.getAccountNumber(),account);
         customerRepository.save(customer);
-    }
-
-    private boolean isSameBank(TransferRequest transferRequest){
-        return transferRequest.getReceiverBankName().equals(transferRequest.getSenderBankName());
     }
 }
