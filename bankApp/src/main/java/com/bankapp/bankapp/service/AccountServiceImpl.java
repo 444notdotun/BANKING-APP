@@ -9,13 +9,14 @@ import com.bankapp.bankapp.dtos.response.*;
 import com.bankapp.bankapp.exception.ValidateAccountException;
 import com.bankapp.bankapp.exception.ValidateBankException;
 import com.bankapp.bankapp.service.interfaceClass.AccountService;
+import com.bankapp.bankapp.service.interfaceClass.BankService;
 import com.bankapp.bankapp.utils.Mapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
-import java.util.UUID;
+
 
 
 @Service
@@ -29,6 +30,8 @@ public class AccountServiceImpl implements AccountService {
     CbnRepository cbnRepository;
     @Autowired
     PasswordEncoder passwordEncoder;
+    @Autowired
+    BankService bankService;
 
 
 
@@ -90,7 +93,7 @@ public class AccountServiceImpl implements AccountService {
 
     @Override
     public RequestAtmCardResponse requestAtmCard(RequestAtm requestAtm) {
-        return null;
+       return bankService.IssueAtmCard(requestAtm);
     }
 
     @Override
@@ -112,9 +115,9 @@ public class AccountServiceImpl implements AccountService {
         account.setBalance(account.getBalance().add(BigDecimal.valueOf(amount)));
     }
 
-    private String generateTransactionId(){
-        return UUID.randomUUID().toString();
-    }
+//    private String generateTransactionId(){
+//        return UUID.randomUUID().toString();
+//    }
 
     private void saveToRepo(Bank bank){
         bankRepo.save(bank);

@@ -7,6 +7,7 @@ import com.bankapp.bankapp.data.repository.CustomerRepository;
 import com.bankapp.bankapp.dtos.request.*;
 import com.bankapp.bankapp.dtos.response.CreateBankAccountResponse;
 import com.bankapp.bankapp.dtos.response.InquireBvnResponse;
+import com.bankapp.bankapp.dtos.response.RequestAtmCardResponse;
 import com.bankapp.bankapp.dtos.response.SignUpResponse;
 import com.bankapp.bankapp.exception.ValidateAccountException;
 import com.bankapp.bankapp.exception.ValidateBvnException;
@@ -60,6 +61,7 @@ public class BankTest {
    CreateBankAccountResponse createBankAccountResponse1;
    TransferRequest tRequest;
    BalanceRequest balanceRequest;
+   RequestAtm requestAtm;
 
 
     @BeforeEach
@@ -108,6 +110,10 @@ public class BankTest {
        balanceRequest = new BalanceRequest();
        balanceRequest.setBankName("FIRSTBANK");
        balanceRequest.setPassword(tRequest.getSenderPassword());
+       requestAtm = new RequestAtm();
+       requestAtm.setBankName("FCMB");
+       requestAtm.setPassword("1001");
+
 
 
 
@@ -224,7 +230,7 @@ withdrawRequest.setAccountNumber(createBankAccountResponse.getAccountNumber());
     }
 
     @Test
-    public void accountCAnTransferToAnotherAccount(){
+    public void accountCanTransferToAnotherAccount(){
         assertEquals("welcome your user profile has been created",signUpResponse.getMessage());
         InquireBvnResponse bvn = bankService.enRollCustomer(inquireBvnRequest);
         assertEquals("Success",bvn.getMessage());
@@ -252,6 +258,14 @@ withdrawRequest.setAccountNumber(createBankAccountResponse.getAccountNumber());
         assertEquals(BigDecimal.valueOf(3000),accountService.getBalance(balanceRequest).getBalance());
     }
 
+    @Test
+    public void accountCAnRequestForAtmCard(){
+        accountCanTransferToAnotherAccount();
+        requestAtm.setAccountNumber(tRequest.getReceiverAccountNumber());
+        RequestAtmCardResponse requestAtmCardResponse=accountService.requestAtmCard(requestAtm);
+        assertEquals("atm card created successfully",requestAtmCardResponse.getMessage());
+
+    }
 
 
 

@@ -75,4 +75,11 @@ public class Mapper {
        balanceResponse.setBalance(account.getBalance());
        return balanceResponse;
     }
+
+    public static RequestAtmCardResponse mapResponseToAtmCard(AtmCard atmCard) {
+       RequestAtmCardResponse requestAtmCardResponse = new RequestAtmCardResponse();
+       requestAtmCardResponse.setCard(atmCard);
+       requestAtmCardResponse.setMessage("atm card created successfully");
+    return requestAtmCardResponse;
+    }
 }

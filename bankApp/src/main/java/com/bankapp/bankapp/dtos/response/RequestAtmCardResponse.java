@@ -1,9 +1,10 @@
 package com.bankapp.bankapp.dtos.response;
 
+import com.bankapp.bankapp.data.models.AtmCard;
 import lombok.Data;
 
 @Data
 public class RequestAtmCardResponse {
-    private String atmDigit;
+    private AtmCard card;
     private String message;
 }

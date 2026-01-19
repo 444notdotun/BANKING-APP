@@ -9,5 +9,5 @@ public interface AccountService {
     WithdrawResponse withdraw(WithdrawRequest withdrawRequest);
     BalanceResponse getBalance(BalanceRequest balanaceRequest);
     RequestAtmCardResponse requestAtmCard(RequestAtm requestAtm);
-    String  showAllTransaction(ShowTransactionRequest showTransactionRequest);
+    String showAllTransaction(ShowTransactionRequest showTransactionRequest);
 }

@@ -8,9 +8,9 @@ public class AtmCard {
     private String cardDigit;
     @JsonIgnore
     private String pin;
-    private Account account;
+    private String account;
 
-    public AtmCard(String pin,Account account){
+    public AtmCard(String pin,String account){
         this.account = account;
         this.pin=pin;
     }

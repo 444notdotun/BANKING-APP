@@ -1,26 +1,29 @@
 package com.bankapp.bankapp.service;
 
-import com.bankapp.bankapp.data.models.Account;
-import com.bankapp.bankapp.data.models.Bank;
-import com.bankapp.bankapp.data.models.Cbn;
-import com.bankapp.bankapp.data.models.Customer;
+import com.bankapp.bankapp.data.models.*;
 import com.bankapp.bankapp.data.repository.BankRepo;
 import com.bankapp.bankapp.data.repository.CbnRepository;
 import com.bankapp.bankapp.data.repository.CustomerRepository;
 import com.bankapp.bankapp.dtos.request.CreateBankAccount;
+import com.bankapp.bankapp.dtos.request.DepositRequest;
 import com.bankapp.bankapp.dtos.request.InquireBvnRequest;
+import com.bankapp.bankapp.dtos.request.RequestAtm;
 import com.bankapp.bankapp.dtos.response.CreateBankAccountResponse;
 import com.bankapp.bankapp.dtos.response.InquireBvnResponse;
+import com.bankapp.bankapp.dtos.response.RequestAtmCardResponse;
 import com.bankapp.bankapp.exception.ValidateAccountException;
 import com.bankapp.bankapp.exception.ValidateBankException;
 import com.bankapp.bankapp.exception.ValidateBvnException;
 import com.bankapp.bankapp.service.interfaceClass.BankService;
 import com.bankapp.bankapp.service.interfaceClass.NibbsService;
 import com.bankapp.bankapp.utils.Mapper;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
 
 @Service
 public class BankServiceImpl implements BankService {
@@ -66,6 +69,33 @@ NibbsService nibbsService;
         return nibbsService.fetchBvn(inquireBvnRequest);
     }
 
+    @Override
+    public RequestAtmCardResponse IssueAtmCard(RequestAtm requestAtm) {
+        requestAtm.setPassword(passwordEncoder.encode(requestAtm.getPassword()));
+        validateBank(requestAtm.getBankName());
+        Bank bank=validateAccount(requestAtm);
+        AtmCard atmCard = getAtmCard(requestAtm, bank);
+        return Mapper.mapResponseToAtmCard(atmCard);
+    }
+
+    private  AtmCard getAtmCard(RequestAtm requestAtm, Bank bank) {
+        Account account = bank.getAccounts().get(requestAtm.getAccountNumber());
+        Customer customer = customerRepository.findCustomerByBvn(account.getBvn());
+        AtmCard atmCard=setUpAtmCard(requestAtm);
+        customer.getAtmCards().put(account.getBankName(), atmCard);
+        customerRepository.save(customer);
+        account.setAtmCard(atmCard);
+        bank.getAccounts().replace(requestAtm.getAccountNumber(), account);
+        bank.getAtmCards().add(atmCard);
+        saveToRepo(bank);
+        return atmCard;
+    }
+
+    private AtmCard setUpAtmCard(RequestAtm  requestAtm) {
+        AtmCard atmCard = new AtmCard(requestAtm.getPassword(), requestAtm.getAccountNumber());
+        atmCard.setCardDigit(generateAtmDigit());
+        return atmCard;
+    }
 
 
     private void validateBank(String name){
@@ -116,6 +146,19 @@ NibbsService nibbsService;
         if(bankRepo.findBankByBankName(createBankAccount.getBankName()).get().getAccounts().containsKey(createBankAccount.getPhoneNumber())){
             throw new ValidateAccountException("YOU ALREADY HAVE AN ACCOUNT WITH THIS BANK");
         }
+    }
+
+    private Bank validateAccount(RequestAtm depositRequest) {
+        Bank bank = bankRepo.findBankByBankName(depositRequest.getBankName()).get();
+        if(!bank.getAccounts().containsKey(depositRequest.getAccountNumber())){
+            throw new ValidateAccountException("invalid account number");
+        }
+        return bank;
+    }
+
+    private String generateAtmDigit(){
+        SecureRandom secureRandom =  new SecureRandom();
+        return String.valueOf(secureRandom.nextLong(999999999,1999999999));
     }
 
 }

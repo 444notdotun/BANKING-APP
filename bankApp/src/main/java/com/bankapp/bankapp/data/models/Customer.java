@@ -14,6 +14,7 @@ public class Customer extends User{
     private  String bvn;
     private String phoneNumber;
     private Map<String ,Account> accounts;
+    private Map<String , AtmCard>  atmCards;
     private Roles role;
 
     public Customer(String password, String email,String phoneNumber,String name) {
@@ -22,5 +23,6 @@ public class Customer extends User{
         this.accounts = new HashMap<>();
         this.name = name;
         this.role = Roles.CUSTOMER;
+        this.atmCards = new HashMap<>();
     }
 }

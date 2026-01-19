@@ -45,7 +45,5 @@ public class config implements CommandLineRunner {
             bankAdmin = new BankAdmin("password"+bankDetails.getBankCount(),bankDetails.name()+"@gmail.com");
             adminRepo.save(bankAdmin);
         }
-
-
     }
 }
